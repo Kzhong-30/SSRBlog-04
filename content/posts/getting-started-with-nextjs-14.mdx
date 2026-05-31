@@ -1,0 +1,171 @@
+---
+title: "Next.js 14 入门指南：快速构建现代化 Web 应用"
+date: "2024-05-01"
+description: "学习如何使用 Next.js 14 的新特性快速构建高性能、SEO 友好的现代化 Web 应用程序。"
+cover: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=nextjs%2014%20framework%20logo%20with%20modern%20gradient%20background&image_size=landscape_16_9"
+tags: ["Next.js", "React", "TypeScript"]
+readingTime: "8 分钟阅读"
+---
+
+## 引言
+
+Next.js 14 带来了许多激动人心的新特性，包括：
+
+- **App Router**：更直观的路由系统
+- **Server Components**：减少客户端 JavaScript
+- **Server Actions**：简化数据突变
+- **Turbopack**：更快的本地开发体验
+
+## 为什么选择 Next.js 14？
+
+Next.js 是一个由 Vercel 开发和维护的 React 框架，它提供了许多开箱即用的功能：
+
+### 1. SEO 友好
+
+Next.js 支持服务器端渲染 (SSR) 和静态站点生成 (SSG)，这使得你的网站对搜索引擎更加友好。
+
+```typescript
+// 服务器组件示例
+async function PostsPage() {
+  const posts = await fetchPosts();
+  
+  return (
+    <div>
+      <h1>文章列表</h1>
+      {posts.map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </div>
+  );
+}
+```
+
+### 2. 性能优化
+
+Next.js 自动进行代码分割、图片优化和字体优化，帮助你构建快速的 Web 应用。
+
+### 3. 开发体验
+
+热模块替换 (HMR)、TypeScript 原生支持、ESLint 集成等特性让开发变得更加愉快。
+
+## 快速开始
+
+### 创建新项目
+
+使用 `create-next-app` 创建一个新的 Next.js 项目：
+
+```bash
+npx create-next-app@latest my-app
+cd my-app
+npm run dev
+```
+
+### 项目结构
+
+Next.js 14 使用 App Router，目录结构如下：
+
+```
+my-app/
+├── src/
+│   └── app/
+│       ├── layout.tsx
+│       └── page.tsx
+├── public/
+├── package.json
+└── next.config.mjs
+```
+
+## 核心概念
+
+### 布局 (Layouts)
+
+布局是跨多个页面共享的 UI 组件：
+
+```tsx
+// app/layout.tsx
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
+```
+
+### 路由分组
+
+使用括号创建路由分组，不影响 URL 路径：
+
+```
+app/
+├── (dashboard)/
+│   ├── layout.tsx
+│   └── page.tsx
+└── (marketing)/
+    ├── layout.tsx
+    └── page.tsx
+```
+
+## 数据获取
+
+### Server Components
+
+在服务器组件中，你可以直接使用异步函数获取数据：
+
+```typescript
+// app/posts/page.tsx
+async function PostsPage() {
+  const res = await fetch('https://api.example.com/posts', {
+    next: { revalidate: 60 },
+  });
+  const posts = await res.json();
+
+  return (
+    <div>
+      {posts.map((post) => (
+        <article key={post.id}>
+          <h2>{post.title}</h2>
+          <p>{post.excerpt}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+```
+
+### Server Actions
+
+Server Actions 让你可以直接在组件中定义服务器端函数：
+
+```typescript
+// app/actions.ts
+'use server';
+
+export async function createPost(formData: FormData) {
+  const title = formData.get('title');
+  const content = formData.get('content');
+  
+  await saveToDatabase({ title, content });
+  
+  return { success: true };
+}
+```
+
+## 总结
+
+Next.js 14 是构建现代化 Web 应用的绝佳选择。它提供了：
+
+- ✅ 出色的性能
+- ✅ 优秀的 SEO 支持
+- ✅ 直观的开发体验
+- ✅ 强大的生态系统
+
+开始你的 Next.js 之旅吧！

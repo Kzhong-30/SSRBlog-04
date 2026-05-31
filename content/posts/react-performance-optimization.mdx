@@ -1,0 +1,324 @@
+---
+title: "React 性能优化：从入门到精通的完整指南"
+date: "2024-04-15"
+description: "深入了解 React 性能优化的各种技术，包括 memo、useMemo、useCallback、代码分割等。"
+cover: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=react%20performance%20optimization%20speed%20meter&image_size=landscape_16_9"
+tags: ["React", "性能", "JavaScript"]
+readingTime: "15 分钟阅读"
+---
+
+## 为什么性能优化很重要？
+
+性能优化直接影响：
+
+- **用户体验**：更快的加载和响应时间
+- **转化率**：性能好的网站转化率更高
+- **SEO**：搜索引擎将页面速度作为排名因素
+- **可访问性**：低性能设备上也能流畅运行
+
+## 性能分析工具
+
+### React DevTools Profiler
+
+```bash
+# 在开发模式下使用
+# 打开浏览器 DevTools -> Profiler 标签
+```
+
+### Lighthouse
+
+Chrome DevTools 中的 Lighthouse 可以全面分析网站性能。
+
+### useReportWebVitals
+
+```typescript
+// app/_app.tsx
+import type { AppProps } from 'next/app';
+import { reportWebVitals } from 'next/web-vitals';
+
+reportWebVitals(console.log);
+```
+
+## 避免不必要的渲染
+
+### React.memo
+
+```jsx
+const MemoizedComponent = React.memo(function MyComponent({ data }) {
+  return <div>{data}</div>;
+});
+
+// 自定义比较函数
+const MemoizedComponent = React.memo(
+  function MyComponent({ user }) {
+    return <div>{user.name}</div>;
+  },
+  (prevProps, nextProps) => {
+    return prevProps.user.id === nextProps.user.id;
+  }
+);
+```
+
+### useMemo
+
+```jsx
+// 计算开销大的值
+const expensiveValue = useMemo(() => {
+  return items.reduce((sum, item) => sum + item.price, 0);
+}, [items]);
+```
+
+### useCallback
+
+```jsx
+// 稳定的函数引用
+const handleClick = useCallback((id: number) => {
+  setSelected(id);
+}, []);
+
+// 传递给子组件
+<ChildComponent onClick={handleClick} />
+```
+
+## 代码分割
+
+### 动态导入
+
+```jsx
+import dynamic from 'next/dynamic';
+
+const HeavyComponent = dynamic(
+  () => import('./HeavyComponent'),
+  {
+    loading: () => <p>加载中...</p>,
+    ssr: false,
+  }
+);
+
+function Page() {
+  return (
+    <div>
+      <h1>页面标题</h1>
+      <HeavyComponent />
+    </div>
+  );
+}
+```
+
+### 条件加载
+
+```jsx
+const [isModalOpen, setIsModalOpen] = useState(false);
+
+const Modal = useMemo(
+  () =>
+    isModalOpen
+      ? dynamic(() => import('./Modal'))
+      : null,
+  [isModalOpen]
+);
+```
+
+## 虚拟列表
+
+对于长列表，使用虚拟滚动：
+
+```jsx
+import { FixedSizeList as List } from 'react-window';
+
+const Row = ({ index, style }) => (
+  <div style={style}>
+    {items[index].name}
+  </div>
+);
+
+function ItemList({ items }) {
+  return (
+    <List
+      height={400}
+      itemCount={items.length}
+      itemSize={50}
+      width={300}
+    >
+      {Row}
+    </List>
+  );
+}
+```
+
+## 图片优化
+
+### Next.js Image 组件
+
+```jsx
+import Image from 'next/image';
+
+function ProductImage({ src, alt }) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={800}
+      height={600}
+      placeholder="blur"
+      blurDataURL="data:image/..."
+      sizes="(max-width: 768px) 100vw, 50vw"
+    />
+  );
+}
+```
+
+### 懒加载
+
+```jsx
+<img
+  src="image.jpg"
+  loading="lazy"
+  alt="延迟加载的图片"
+/>
+```
+
+## 状态管理优化
+
+### 避免不必要的状态
+
+```jsx
+// ❌ 不好
+const [fullName, setFullName] = useState('');
+const [firstName, setFirstName] = useState('');
+const [lastName, setLastName] = useState('');
+
+useEffect(() => {
+  setFullName(`${firstName} ${lastName}`);
+}, [firstName, lastName]);
+
+// ✅ 好的
+const [firstName, setFirstName] = useState('');
+const [lastName, setLastName] = useState('');
+const fullName = `${firstName} ${lastName}`;
+```
+
+### 状态提升到合适的位置
+
+```jsx
+// ❌ 在顶层组件管理所有状态
+function App() {
+  const [search, setSearch] = useState('');
+  const [theme, setTheme] = useState('light');
+  
+  return (
+    <div>
+      <Header theme={theme} setTheme={setTheme} />
+      <Main search={search} setSearch={setSearch} />
+    </div>
+  );
+}
+
+// ✅ 将状态放在需要的地方
+function Header() {
+  const [theme, setTheme] = useState('light');
+  return <div>...</div>;
+}
+
+function Main() {
+  const [search, setSearch] = useState('');
+  return <div>...</div>;
+}
+```
+
+## 使用 Context 优化
+
+### 避免不必要的重渲染
+
+```jsx
+// ❌ 单一 Context
+const AppContext = createContext({
+  user: null,
+  theme: 'light',
+});
+
+// ✅ 分离 Context
+const UserContext = createContext(null);
+const ThemeContext = createContext('light');
+```
+
+### 使用 memo 和选择器
+
+```jsx
+import { useContextSelector } from 'use-context-selector';
+
+function UserName() {
+  const name = useContextSelector(
+    UserContext,
+    (value) => value.user?.name
+  );
+  return <span>{name}</span>;
+}
+```
+
+## 并发特性
+
+### useTransition
+
+```jsx
+function Search() {
+  const [query, setQuery] = useState('');
+  const [isPending, startTransition] = useTransition();
+  const [results, setResults] = useState([]);
+
+  const handleChange = (e) => {
+    setQuery(e.target.value);
+    startTransition(() => {
+      // 非紧急更新
+      setResults(search(e.target.value));
+    });
+  };
+
+  return (
+    <div>
+      <input value={query} onChange={handleChange} />
+      {isPending && <Spinner />}
+      <Results data={results} />
+    </div>
+  );
+}
+```
+
+### useDeferredValue
+
+```jsx
+function App({ text }) {
+  const deferredText = useDeferredValue(text);
+  
+  return (
+    <div>
+      <input value={text} onChange={handleChange} />
+      <SlowList text={deferredText} />
+    </div>
+  );
+}
+```
+
+## 最佳实践清单
+
+- [ ] 使用 React DevTools Profiler 识别瓶颈
+- [ ] 对纯组件使用 `React.memo`
+- [ ] 对计算开销大的值使用 `useMemo`
+- [ ] 对传递给子组件的函数使用 `useCallback`
+- [ ] 对大组件使用动态导入
+- [ ] 对长列表使用虚拟滚动
+- [ ] 优化图片加载
+- [ ] 合理管理状态
+- [ ] 分离 Context
+- [ ] 利用 React 18 并发特性
+
+## 总结
+
+性能优化是一个持续的过程：
+
+1. **测量**：使用工具找出瓶颈
+2. **分析**：理解问题的根本原因
+3. **优化**：应用适当的技术
+4. **验证**：确认改进效果
+
+记住：**过早优化是万恶之源**。先让代码工作，再在必要时优化。

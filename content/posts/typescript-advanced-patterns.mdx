@@ -1,0 +1,219 @@
+---
+title: "TypeScript 高级模式：编写更安全、更优雅的代码"
+date: "2024-04-25"
+description: "深入探索 TypeScript 的高级类型系统，学习条件类型、映射类型、模板字面量类型等高级特性。"
+cover: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=typescript%20code%20with%20abstract%20geometric%20patterns&image_size=landscape_16_9"
+tags: ["TypeScript", "JavaScript", "编程"]
+readingTime: "12 分钟阅读"
+---
+
+## 为什么要学习高级类型？
+
+TypeScript 的真正威力在于其强大的类型系统。掌握高级类型可以帮助你：
+
+- **编写更安全的代码**：在编译时捕获更多错误
+- **提供更好的 IDE 支持**：更智能的自动补全
+- **创建可复用的抽象**：编写灵活且类型安全的库
+
+## 条件类型
+
+条件类型允许你根据类型关系选择不同的类型：
+
+```typescript
+type IsString<T> = T extends string ? true : false;
+
+type A = IsString<string>;  // true
+type B = IsString<number>;  // false
+```
+
+### 分发条件类型
+
+当条件类型作用于联合类型时，它们会分发给该联合类型的每个成员：
+
+```typescript
+type Flatten<T> = T extends Array<infer U> ? U : T;
+
+// 分发到联合类型的每个成员
+type Values = Flatten<string | number[] | boolean>;
+// 结果: string | number | boolean
+```
+
+## 映射类型
+
+映射类型允许你基于现有类型创建新类型：
+
+```typescript
+type Readonly<T> = {
+  readonly [P in keyof T]: T[P];
+};
+
+type Partial<T> = {
+  [P in keyof T]?: T[P];
+};
+
+interface User {
+  name: string;
+  age: number;
+}
+
+type ReadonlyUser = Readonly<User>;
+// { readonly name: string; readonly age: number; }
+```
+
+### 重新映射键
+
+使用 `as` 子句重新映射键：
+
+```typescript
+type Getters<T> = {
+  [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K];
+};
+
+interface Person {
+  name: string;
+  age: number;
+}
+
+type PersonGetters = Getters<Person>;
+// { getName: () => string; getAge: () => number; }
+```
+
+## 模板字面量类型
+
+模板字面量类型让你可以操作字符串类型：
+
+```typescript
+type EventName<T extends string> = `on${Capitalize<T>}`;
+
+type ClickEvent = EventName<'click'>;  // 'onClick'
+type FocusEvent = EventName<'focus'>;  // 'onFocus'
+```
+
+### 字符串操作类型
+
+TypeScript 提供了一些内置的字符串操作类型：
+
+```typescript
+type S1 = Uppercase<'hello'>;      // 'HELLO'
+type S2 = Lowercase<'HELLO'>;      // 'hello'
+type S3 = Capitalize<'hello'>;     // 'Hello'
+type S4 = Uncapitalize<'Hello'>;   // 'hello'
+```
+
+## 类型推断
+
+使用 `infer` 关键字进行类型推断：
+
+```typescript
+type ReturnType<T> = T extends (...args: any[]) => infer R ? R : any;
+
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+type GreetReturn = ReturnType<typeof greet>;  // string
+```
+
+### 推断多个类型
+
+```typescript
+type PromiseValue<T> = T extends Promise<infer V> ? V : T;
+
+async function fetchData(): Promise<{ id: number; name: string }> {
+  return { id: 1, name: 'Test' };
+}
+
+type Data = PromiseValue<Awaited<ReturnType<typeof fetchData>>>;
+// { id: number; name: string }
+```
+
+## 实用工具类型
+
+### 自定义工具类型
+
+```typescript
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
+};
+
+interface Config {
+  api: {
+    url: string;
+    timeout: number;
+  };
+  cache: {
+    enabled: boolean;
+    ttl: number;
+  };
+}
+
+type PartialConfig = DeepPartial<Config>;
+// 所有属性都是可选的，包括嵌套的属性
+```
+
+### 排除和提取
+
+```typescript
+type Exclude<T, U> = T extends U ? never : T;
+type Extract<T, U> = T extends U ? T : never;
+
+type Animals = 'cat' | 'dog' | 'bird' | 'fish';
+type Mammals = Exclude<Animals, 'bird' | 'fish'>;  // 'cat' | 'dog'
+type Pets = Extract<Animals, 'cat' | 'dog' | 'hamster'>;  // 'cat' | 'dog'
+```
+
+## 实际应用场景
+
+### 类型安全的 API 客户端
+
+```typescript
+interface ApiEndpoints {
+  '/users': {
+    GET: {
+      response: { id: number; name: string }[];
+      query: { page?: number };
+    };
+    POST: {
+      response: { id: number };
+      body: { name: string };
+    };
+  };
+  '/users/:id': {
+    GET: {
+      response: { id: number; name: string };
+      params: { id: number };
+    };
+  };
+}
+
+type Endpoint = keyof ApiEndpoints;
+type Method<E extends Endpoint> = keyof ApiEndpoints[E];
+
+async function request<
+  E extends Endpoint,
+  M extends Method<E>
+>(
+  endpoint: E,
+  method: M,
+  options?: ApiEndpoints[E][M]
+): Promise<ApiEndpoints[E][M]['response']> {
+  // 实现
+  return {} as any;
+}
+```
+
+## 最佳实践
+
+1. **不要过度使用高级类型**：保持代码可读性是首要目标
+2. **提供类型注释**：在复杂类型处添加注释说明
+3. **逐步重构**：不要一次性重写所有代码
+
+## 总结
+
+掌握 TypeScript 高级类型可以让你：
+
+- 编写更具表达力的类型定义
+- 创建更好的 API 和库
+- 提供更好的开发体验
+
+继续探索 TypeScript 的类型系统吧！

@@ -1,0 +1,244 @@
+---
+title: "Tailwind CSS 实用技巧：提升开发效率的 10 个建议"
+date: "2024-04-20"
+description: "分享 10 个实用的 Tailwind CSS 技巧，帮助你更高效地构建美观的用户界面。"
+cover: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=tailwind%20css%20utility%20classes%20colorful%20grid&image_size=landscape_16_9"
+tags: ["CSS", "Tailwind", "前端"]
+readingTime: "10 分钟阅读"
+---
+
+## 引言
+
+Tailwind CSS 是一个实用优先的 CSS 框架，它让你可以直接在 HTML 中构建任何设计。本文将分享 10 个实用技巧，帮助你提升 Tailwind 开发效率。
+
+## 技巧 1：使用 @apply 提取重复样式
+
+当某些类组合频繁出现时，使用 `@apply` 提取：
+
+```css
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors;
+  }
+}
+```
+
+使用时：
+
+```jsx
+<button className="btn-primary">点击我</button>
+```
+
+## 技巧 2：利用任意值语法
+
+Tailwind 3+ 支持任意值语法：
+
+```jsx
+<div className="w-[300px] h-[200px] bg-[#f0f0f0]">
+  自定义尺寸和颜色
+</div>
+
+<p className="text-[14px] leading-[22px]">
+  自定义字体大小和行高
+</p>
+```
+
+## 技巧 3：使用 group 悬停状态
+
+```jsx
+<div className="group p-4 bg-white rounded-lg hover:bg-gray-50">
+  <h3 className="font-bold group-hover:text-blue-500">
+    悬停时文字变蓝
+  </h3>
+  <span className="opacity-0 group-hover:opacity-100 transition-opacity">
+    悬停时显示
+  </span>
+</div>
+```
+
+## 技巧 4：响应式设计模式
+
+```jsx
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div className="p-4">卡片 1</div>
+  <div className="p-4">卡片 2</div>
+  <div className="p-4">卡片 3</div>
+</div>
+```
+
+断点说明：
+
+- `sm`: 640px 及以上
+- `md`: 768px 及以上
+- `lg`: 1024px 及以上
+- `xl`: 1280px 及以上
+- `2xl`: 1536px 及以上
+
+## 技巧 5：暗色模式
+
+```jsx
+<div className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+  支持暗色模式的内容
+</div>
+```
+
+在 `tailwind.config.ts` 中配置：
+
+```typescript
+module.exports = {
+  darkMode: 'class',
+  // ...
+};
+```
+
+## 技巧 6：自定义主题扩展
+
+```typescript
+// tailwind.config.ts
+export default {
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#eff6ff',
+          500: '#3b82f6',
+          600: '#2563eb',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+};
+```
+
+## 技巧 7：使用 safelist 防止被 tree-shake
+
+```typescript
+// tailwind.config.ts
+export default {
+  safelist: [
+    'bg-red-500',
+    'bg-green-500',
+    {
+      pattern: /bg-(red|green|blue)-500/,
+    },
+  ],
+};
+```
+
+## 技巧 8：动画和过渡
+
+```jsx
+<button className="transform hover:scale-105 active:scale-95 transition-transform duration-200">
+  悬停缩放效果
+</button>
+
+<div className="animate-pulse bg-blue-500 p-4">
+  脉冲动画
+</div>
+
+<div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full">
+  加载中
+</div>
+```
+
+自定义动画：
+
+```typescript
+// tailwind.config.ts
+export default {
+  theme: {
+    extend: {
+      animation: {
+        'fade-in': 'fadeIn 0.5s ease-out',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+      },
+    },
+  },
+};
+```
+
+## 技巧 9：布局技巧
+
+### 居中元素
+
+```jsx
+<div className="flex items-center justify-center min-h-screen">
+  完全居中
+</div>
+```
+
+### Sticky Footer
+
+```jsx
+<div className="flex flex-col min-h-screen">
+  <header>头部</header>
+  <main className="flex-1">内容</main>
+  <footer>底部</footer>
+</div>
+```
+
+### 卡片网格
+
+```jsx
+<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {items.map((item) => (
+    <div key={item.id} className="p-4 rounded-lg shadow">
+      {item.name}
+    </div>
+  ))}
+</div>
+```
+
+## 技巧 10：性能优化
+
+### 使用 Purge CSS
+
+Tailwind 自动移除未使用的 CSS，确保生产环境的 CSS 很小。
+
+### 避免过度使用 @apply
+
+过度使用 `@apply` 会失去 Tailwind 的优势。只有当样式组合真的被频繁复用时才使用。
+
+### 合理组织组件
+
+```jsx
+// ✅ 好的做法
+function Button({ children, variant = 'primary' }) {
+  const baseStyles = 'px-4 py-2 rounded-lg font-medium';
+  const variants = {
+    primary: 'bg-blue-500 text-white hover:bg-blue-600',
+    secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300',
+  };
+  
+  return (
+    <button className={`${baseStyles} ${variants[variant]}`}>
+      {children}
+    </button>
+  );
+}
+```
+
+## 总结
+
+这 10 个 Tailwind 技巧：
+
+1. ✅ 使用 `@apply` 提取重复样式
+2. ✅ 利用任意值语法
+3. ✅ 使用 group 悬停状态
+4. ✅ 响应式设计模式
+5. ✅ 暗色模式支持
+6. ✅ 自定义主题扩展
+7. ✅ 使用 safelist
+8. ✅ 动画和过渡
+9. ✅ 布局技巧
+10. ✅ 性能优化
+
+祝你使用 Tailwind CSS 开发愉快！
